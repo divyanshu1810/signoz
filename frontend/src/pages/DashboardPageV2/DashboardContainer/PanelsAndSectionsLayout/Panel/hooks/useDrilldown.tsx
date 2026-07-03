@@ -22,6 +22,7 @@ import { fromPerses } from 'pages/DashboardPageV2/DashboardContainer/queryV5/per
 
 import DrilldownAggregateMenu from '../DrilldownMenu/DrilldownAggregateMenu';
 import { useDrilldownBreakout } from './useDrilldownBreakout';
+import { useDrilldownDashboardVariables } from './useDrilldownDashboardVariables';
 import { useDrilldownFilter } from './useDrilldownFilter';
 import { useResolvedDrilldownQuery } from './useResolvedDrilldownQuery';
 import { useViewPanel } from './useViewPanel';
@@ -30,6 +31,7 @@ import { useViewPanel } from './useViewPanel';
 enum DrilldownSubMenu {
 	Base = 'base',
 	Breakout = 'breakout',
+	DashboardVariables = 'dashboardVariables',
 }
 
 /** Props the panel shell spreads onto `<ContextMenu>`. */
@@ -96,6 +98,10 @@ export function useDrilldown(
 		(): void => setSubMenu(DrilldownSubMenu.Base),
 		[],
 	);
+	const openDashboardVariables = useCallback(
+		(): void => setSubMenu(DrilldownSubMenu.DashboardVariables),
+		[],
+	);
 
 	const onPanelClick = useCallback(
 		(payload: DrilldownClickPayload): void => {
@@ -131,6 +137,12 @@ export function useDrilldown(
 		onClose: handleClose,
 	});
 
+	const dashboardVariables = useDrilldownDashboardVariables({
+		context,
+		onBack: backToBase,
+		onClose: handleClose,
+	});
+
 	// The aggregate menu (View in Logs/Traces) shows for a non-group click on the base menu; the
 	// group click routes to filter-by-value instead. Only that menu resolves variables —
 	// filter/breakout open the View modal, which resolves at query-run time.
@@ -154,6 +166,9 @@ export function useDrilldown(
 		if (subMenu === DrilldownSubMenu.Breakout) {
 			return breakout.items;
 		}
+		if (subMenu === 'dashboardVariables') {
+			return dashboardVariables.items;
+		}
 		if (filter.items) {
 			return filter.items;
 		}
@@ -166,15 +181,19 @@ export function useDrilldown(
 				query={v1Query}
 				isResolving={isResolving}
 				links={panel.spec.links}
+				canSetDashboardVariables={dashboardVariables.hasFieldVariables}
 				onViewLogs={(): void => navigate('view_logs')}
 				onViewTraces={(): void => navigate('view_traces')}
 				onBreakout={openBreakout}
+				onSetDashboardVariables={openDashboardVariables}
 				onClose={handleClose}
 			/>
 		);
 	}, [
 		subMenu,
 		breakout.items,
+		dashboardVariables.items,
+		dashboardVariables.hasFieldVariables,
 		filter.items,
 		context,
 		v1Query,
@@ -182,6 +201,7 @@ export function useDrilldown(
 		panel.spec.links,
 		navigate,
 		openBreakout,
+		openDashboardVariables,
 		handleClose,
 	]);
 
