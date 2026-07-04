@@ -9,9 +9,9 @@ import type {
 	DownloadFormat,
 	PanelActionCapabilities,
 } from 'pages/DashboardPageV2/DashboardContainer/Panels/types/panelDefinition';
+import { exportPanelCsv } from 'pages/DashboardPageV2/DashboardContainer/Panels/utils/panelCsvExport';
 
 import type { PanelImageFormat } from './downloadPanelImage';
-import { notImplementedYet } from './notImplementedYet';
 
 const DOWNLOAD_FORMAT_OPTIONS: {
 	format: DownloadFormat;
@@ -60,9 +60,10 @@ export function buildDownloadMenuItem({
 		label,
 		icon,
 		onClick: (): void => {
-			// CSV isn't wired up yet (table-only placeholder, V1 parity).
+			// CSV exports the panel's data (registered by the renderer); PNG/SVG
+			// capture the rendered panel.
 			if (format === 'csv') {
-				notImplementedYet('Download');
+				exportPanelCsv(panelId);
 				return;
 			}
 			void downloadPanelImage(panelId, panelName, format);

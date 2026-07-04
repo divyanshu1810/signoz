@@ -1,4 +1,5 @@
 import { toPng, toSvg } from 'html-to-image';
+import { toSafeFileName } from 'pages/DashboardPageV2/DashboardContainer/Panels/utils/toSafeFileName';
 
 /** Image formats a panel can be exported to (both via html-to-image). */
 export type PanelImageFormat = 'png' | 'svg';
@@ -21,16 +22,6 @@ const FORMAT_ENCODERS: Record<
 	png: { encode: toPng, extension: 'png' },
 	svg: { encode: toSvg, extension: 'svg' },
 };
-
-// Keep the filename readable but safe across OSes (strip path separators and
-// characters Windows/macOS reject); fall back when the panel is untitled.
-function toSafeFileName(name: string): string {
-	const trimmed = name.trim();
-	if (!trimmed) {
-		return 'panel';
-	}
-	return trimmed.replace(/[\\/:*?"<>|]+/g, '-');
-}
 
 /**
  * Captures a panel's rendered DOM node as an image (PNG or SVG) and triggers a

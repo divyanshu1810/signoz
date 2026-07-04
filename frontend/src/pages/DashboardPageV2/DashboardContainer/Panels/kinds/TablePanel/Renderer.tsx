@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Table } from 'antd';
 import type { DashboardtypesTablePanelSpecDTO } from 'api/generated/services/sigNoz.schemas';
 import { useResizeObserver } from 'hooks/useDimensions';
@@ -8,11 +8,14 @@ import { getScalarResults } from 'pages/DashboardPageV2/DashboardContainer/query
 import PanelStyles from '../../panel.module.scss';
 import { PanelRendererProps } from '../../types/rendererProps';
 import { resolveDecimalPrecision } from '../../utils/chartAppearance/resolvers';
+import { downloadCsv } from '../../utils/downloadCsv';
+import { registerPanelCsvExport } from '../../utils/panelCsvExport';
 import { useResizableColumns } from '../../hooks/useResizableColumns';
 import NoData from '../../components/NoData/NoData';
 
 import { computeTableLayout, filterTableRows } from '../../utils/recordTable';
 
+import { buildTableCsvRows } from './tableCsv';
 import {
 	buildTableColumns,
 	mapTableThresholds,
@@ -87,6 +90,30 @@ function TablePanelRenderer({
 		() =>
 			table ? table.rows.map((row, index) => ({ key: index, ...row.data })) : [],
 		[table],
+	);
+
+	// Registered so the actions menu can trigger "Download as CSV" by panel id.
+	const exportCsv = useCallback((): void => {
+		if (!table) {
+			return;
+		}
+		downloadCsv(
+			buildTableCsvRows({
+				table,
+				columnUnits: spec.formatting?.columnUnits ?? {},
+				decimalPrecision,
+			}),
+			panel.spec.display.name,
+		);
+	}, [
+		table,
+		spec.formatting?.columnUnits,
+		decimalPrecision,
+		panel.spec.display.name,
+	]);
+	useEffect(
+		() => registerPanelCsvExport(panelId, exportCsv),
+		[panelId, exportCsv],
 	);
 
 	// Header search filters rows client-side (V1 parity); empty term returns the full set, so non-searching tables pay nothing.
